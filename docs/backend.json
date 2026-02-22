@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the VidhiGuide AI system, storing their profile information and role.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity, usually provided by the authentication system (e.g., Firebase Auth UID)."
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the user."
+        },
+        "username": {
+          "type": "string",
+          "description": "A unique username chosen by the user for identification within the application."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user, used for communication and authentication.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "The contact phone number of the user."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user within the application, determining access privileges (e.g., 'user', 'admin').",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "username",
+        "email",
+        "phoneNumber",
+        "role",
+        "createdAt"
+      ]
+    },
+    "LegalArticle": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LegalArticle",
+      "type": "object",
+      "description": "Represents a constitutional article or legal provision within the system's knowledge base.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LegalArticle entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "The official title or heading of the constitutional article."
+        },
+        "articleNumber": {
+          "type": "string",
+          "description": "The specific number or identifier of the constitutional article (e.g., 'Article 14')."
+        },
+        "description": {
+          "type": "string",
+          "description": "The full text or detailed explanation of the constitutional article in simple language."
+        },
+        "keywords": {
+          "type": "array",
+          "description": "A list of keywords or tags associated with the article, used for search and matching.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "relatedActIds": {
+          "type": "array",
+          "description": "References to LegalAct entities that are related to or derived from this constitutional article. (Relationship: LegalArticle N:N LegalAct)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "articleNumber",
+        "description",
+        "keywords"
+      ]
+    },
+    "LegalAct": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LegalAct",
+      "type": "object",
+      "description": "Represents a specific legal act, law, or statute in the system's knowledge base.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LegalAct entity."
+        },
+        "actName": {
+          "type": "string",
+          "description": "The full official name of the legal act or law."
+        },
+        "year": {
+          "type": "number",
+          "description": "The year the act was enacted or last significantly amended, providing historical context."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief summary or simplified explanation of the legal act's purpose and scope."
+        },
+        "keywords": {
+          "type": "array",
+          "description": "A list of keywords or tags associated with the act, used for search and matching.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "actName",
+        "year",
+        "description",
+        "keywords"
+      ]
+    },
+    "UserQuery": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserQuery",
+      "type": "object",
+      "description": "Stores the history of user queries, including the input text and the legal information provided as a response.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserQuery entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who submitted this query. (Relationship: User 1:N UserQuery)"
+        },
+        "queryText": {
+          "type": "string",
+          "description": "The original legal problem or query text entered by the user in plain language."
+        },
+        "matchedArticleIds": {
+          "type": "array",
+          "description": "References to LegalArticle entities that were identified as relevant to the user's query. (Relationship: LegalArticle N:N UserQuery)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "matchedActIds": {
+          "type": "array",
+          "description": "References to LegalAct entities that were identified as applicable to the user's query. (Relationship: LegalAct N:N UserQuery)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp indicating when the query was submitted and processed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "queryText",
+        "timestamp"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Access is restricted to the owner (matching userId) and administrators. Includes 'role' field, but global admin status is determined by '/roles_admin/{adminUid}' for strict DBAC.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user, typically their Firebase Auth UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{adminUid}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Marks a user as an administrator. The mere existence of a document at this path for a given UID grants administrative privileges across the system, adhering to DBAC and Authorization Independence. The document itself will contain minimal data (e.g., just a creation timestamp).",
+          "params": [
+            {
+              "name": "adminUid",
+              "description": "The unique ID of the user who is an administrator."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/legal_articles/{articleId}",
+        "definition": {
+          "entityName": "LegalArticle",
+          "schema": {
+            "$ref": "#/backend/entities/LegalArticle"
+          },
+          "description": "Contains all constitutional articles. Publicly readable by all authenticated users. Only administrators can create, update, or delete these documents.",
+          "params": [
+            {
+              "name": "articleId",
+              "description": "The unique ID of the legal article."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/legal_acts/{actId}",
+        "definition": {
+          "entityName": "LegalAct",
+          "schema": {
+            "$ref": "#/backend/entities/LegalAct"
+          },
+          "description": "Contains all legal acts and laws. Publicly readable by all authenticated users. Only administrators can create, update, or delete these documents.",
+          "params": [
+            {
+              "name": "actId",
+              "description": "The unique ID of the legal act."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/user_queries/{queryId}",
+        "definition": {
+          "entityName": "UserQuery",
+          "schema": {
+            "$ref": "#/backend/entities/UserQuery"
+          },
+          "description": "Stores the history of user queries. Each query document includes 'userId' for authorization independence, allowing owners to read/write their own queries without requiring 'get()' on the parent user document. Administrators can read all queries for analytics purposes.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique ID of the user who submitted the query."
+            },
+            {
+              "name": "queryId",
+              "description": "The unique ID of the user's query."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for the VidhiGuide AI system is designed with a strong emphasis on security, scalability, and debuggability, adhering strictly to the core design principles and strategy mandates.Authorization Independence (CRITICAL):The design prioritizes Authorization Independence by eliminating the need for get() calls in security rules to determine access. For user-specific data, such as user_queries, the userId is explicitly denormalized into each UserQuery document (e.g., /users/{userId}/user_queries/{queryId}). This allows security rules to evaluate request.auth.uid == resource.data.userId directly, without querying the parent User document. This not only simplifies rules but also enables atomic write operations (e.g., creating a user and their first query in a batch) that would otherwise be complex or impossible with hierarchical dependencies. Global administrative privileges are managed through a dedicated top-level collection, /roles_admin/{adminUid}. The mere existence of a document at this path for a user's UID grants admin rights. This adheres to the DBAC (Existence over Content) principle, making admin checks (exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))) atomic and independent of other data. The role field within the /users/{userId} profile document can serve for UI display or internal application logic, but /roles_admin is the authoritative source for security rule-based admin access.QAPs (Rules are not Filters) & Structural Segregation:The structure ensures that security rules are not used as filters, enabling efficient and secure list operations. Structural Segregation is applied by categorizing data based on its security posture: /legal_articles and /legal_acts: These collections house public legal content. All documents within them share the same security requirement: public read access for all authenticated users, and restricted write access to administrators only. This homogeneous security posture simplifies rules significantly. A list operation on these collections will return all visible documents, as intended. /users/{userId}: This collection stores private user profile data. Access is strictly controlled to the owner (where {userId} matches request.auth.uid) or administrators. A user can only list or retrieve their own profile document. /users/{userId}/user_queries: This subcollection stores a user's private query history. By being nested under /users/{userId} and including userId within each UserQuery document, users can efficiently list only their own queries. This prevents rules from attempting to \"filter\" a broader collection and aligns with the principle of QAPs. Administrators, with their global roles_admin privilege, can be granted read access to all user_queries for analytics, again without violating QAPs due to their elevated role.Access Modeling: Path-Based Ownership is used for private user data (/users/{userId}) and their associated records (/users/{userId}/user_queries/{queryId}). Global Roles (DBAC) are implemented using the /roles_admin/{adminUid} collection, where the existence of a document signifies an admin role.This design minimizes complexity in security rules, as authorization logic is primarily baked into the data's structure and its denormalized attributes, rather than relying on complex, multi-document lookups. This significantly improves debuggability and ensures a scalable and robust Firestore solution for VidhiGuide AI."
+  }
+}

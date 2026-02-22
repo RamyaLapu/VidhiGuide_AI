@@ -1,0 +1,184 @@
+/**
+ * @file firestore.rules
+ * @description Security rules for the VidhiGuide AI Firestore database.
+ *
+ * @section Core Philosophy
+ * This ruleset implements a hybrid security model that combines strict user-ownership with role-based access control (RBAC) for administrators. The primary goal is to ensure that users can only access their own data, while a special class of 'admin' users has broader read or write privileges on specific collections for system management and analytics.
+ *
+ * @section Data Structure
+ * The data is structurally segregated based on access patterns:
+ * - `/users/{userId}`: Contains private user profile data, accessible only by the document owner and administrators.
+ * - `/users/{userId}/user_queries/{queryId}`: A subcollection storing a user's private query history, subject to the same ownership rules.
+ * - `/legal_articles/{articleId}` & `/legal_acts/{actId}`: Top-level collections for legal content, which is publicly readable by any authenticated user but writable only by administrators.
+ * - `/roles_admin/{adminUid}`: A dedicated collection for managing administrator privileges. The existence of a document in this collection for a user's UID grants them admin rights across the system.
+ *
+ * @section Key Security Decisions
+ * - User Isolation: All user-specific data is nested under the `/users/{userId}` path, preventing users from accessing or even listing data belonging to others.
+ * - Administrator by Existence: Administrator status is determined by the existence of a document at `/roles_admin/{request.auth.uid}`. This is a highly secure and performant pattern (DBAC - Existence over Content) that avoids storing roles on user profile documents, which could be mutable.
+ * - Public Data Segregation: Publicly readable legal information is stored in separate top-level collections, which allows for efficient and secure list operations without mixing public and private data.
+ *
+ * @section Denormalization for Authorization
+ * To create faster and simpler rules, authorization data is denormalized. For example, each document in `/users/{userId}/user_queries` contains a `userId` field. This allows rules to check ownership (`resource.data.userId == request.auth.uid`) directly without needing a slow and costly `get()` call to a parent document. This principle of "Authorization Independence" is critical to the security model.
+ *
+ * @section Structural Segregation
+ * Private data (user profiles, user queries) is kept entirely separate from public-read data (legal articles, legal acts). This structural choice prevents accidental data leakage and ensures that `list` operations are secure by default, as a query on a collection only ever targets data with a single, uniform security posture.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper Functions
+    
+    /**
+     * @description Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the requesting user's UID matches the provided userId.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the requesting user is an administrator.
+     * Admin status is granted by the existence of a document in the /roles_admin collection.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+    
+    /**
+     * @description Checks if a document currently exists.
+     * Used to protect update and delete operations from acting on non-existent data.
+     */
+    function isExistingDocument() {
+      return resource != null;
+    }
+
+    /**
+     * @description Validates that the user is the owner and the document exists.
+     * Combines ownership check with existence check for secure updates and deletes.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && isExistingDocument();
+    }
+    
+    /**
+     * @description Validates data integrity for a User document on create.
+     * Ensures the document ID is consistent with the user's UID.
+     */
+    function hasValidUserCreateData(userId) {
+      return request.resource.data.id == userId;
+    }
+    
+    /**
+     * @description Validates data integrity for a User document on update.
+     * Ensures the document ID (ownership link) is immutable.
+     */
+    function hasValidUserUpdateData() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+    /**
+     * @description Validates data integrity for a UserQuery document on create.
+     * Ensures the denormalized userId field is consistent with the user's UID.
+     */
+    function hasValidUserQueryCreateData(userId) {
+      return request.resource.data.userId == userId;
+    }
+
+    /**
+     * @description Validates data integrity for a UserQuery document on update.
+     * Ensures the denormalized userId field (ownership link) is immutable.
+     */
+    function hasValidUserQueryUpdateData() {
+      return request.resource.data.userId == resource.data.userId;
+    }
+
+    /**
+     * @description
+     *   Manages user profile documents. Only the authenticated owner of the
+     *   document or an administrator can read or write to it. Users are
+     *   allowed to create their own profile document.
+     * @path `/users/{userId}`
+     * @allow (create) An authenticated user creating their own profile: `request.auth.uid == userId`.
+     * @deny (update) A user trying to modify another user's profile.
+     * @principle Enforces strict document ownership and self-creation for user data.
+     */
+    match /users/{userId} {
+      allow get, list: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && hasValidUserCreateData(userId);
+      allow update: if (isOwner(userId) || isAdmin()) && isExistingDocument() && hasValidUserUpdateData();
+      allow delete: if (isOwner(userId) || isAdmin()) && isExistingDocument();
+      
+      /**
+       * @description
+       *   Manages a user's private query history. Only the owner can create,
+       *   read, update, or delete their own queries. Administrators have
+       *   read-only access for analytics purposes.
+       * @path `/users/{userId}/user_queries/{queryId}`
+       * @allow (create) A user creating a query under their own profile: `request.auth.uid == userId`.
+       * @deny (get) A user trying to read another user's query history.
+       * @principle Restricts access to a user's own data subtree and validates relational integrity.
+       */
+      match /user_queries/{queryId} {
+        allow get, list: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && hasValidUserQueryCreateData(userId);
+        allow update: if isExistingOwner(userId) && hasValidUserQueryUpdateData();
+        allow delete: if isExistingOwner(userId);
+      }
+    }
+
+    /**
+     * @description
+     *   Manages administrator roles. The existence of a document here grants
+     *   a user admin privileges. Only existing administrators can read or
+     *   write to this collection, preventing unauthorized privilege escalation.
+     * @path `/roles_admin/{adminUid}`
+     * @allow (create) An existing admin adding a new user to the admin roles.
+     * @deny (create) A non-admin user trying to make themselves an admin.
+     * @principle Secures system-critical roles using a Role-Based Access Control (RBAC) model.
+     */
+    match /roles_admin/{adminUid} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() && isExistingDocument();
+    }
+    
+    /**
+     * @description
+     *   Contains legal articles. This data is considered public and can be read
+     *   by any authenticated user. However, only administrators are permitted
+     *   to create, modify, or delete this content.
+     * @path `/legal_articles/{articleId}`
+     * @allow (get) Any authenticated user reading a legal article.
+     * @deny (create) A regular user attempting to add a new article.
+     * @principle Implements public read with admin-only writes for curated content.
+     */
+    match /legal_articles/{articleId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() && isExistingDocument();
+    }
+
+    /**
+     * @description
+     *   Contains legal acts and laws. Similar to articles, this data is public
+     *   and can be read by any authenticated user. Only administrators can
+     *   manage the documents in this collection.
+     * @path `/legal_acts/{actId}`
+     * @allow (list) Any authenticated user listing all available legal acts.
+     * @deny (update) A regular user attempting to modify a legal act.
+     * @principle Implements public read with admin-only writes for curated content.
+     */
+    match /legal_acts/{actId} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() && isExistingDocument();
+    }
+  }
+}
