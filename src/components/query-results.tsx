@@ -8,6 +8,8 @@ import {
   Lightbulb,
   AlertTriangle,
   CheckCircle2,
+  ListChecks,
+  FileText,
 } from "lucide-react";
 import type { LegalAnalysisState } from "@/app/actions";
 
@@ -79,6 +81,97 @@ export function QueryResults({ result }: QueryResultsProps) {
           <p className="text-base leading-relaxed text-foreground/90">
             {result.explanation}
           </p>
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-md border-primary/20">
+        <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+          <ListChecks className="h-8 w-8 text-primary flex-shrink-0" />
+          <CardTitle className="font-headline text-2xl">
+            Recommended Next Steps
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-3">
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-1 flex-shrink-0" />
+              <span className="text-muted-foreground">
+                Consult with a qualified lawyer to discuss the specifics of your
+                case.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-1 flex-shrink-0" />
+              <span className="text-muted-foreground">
+                Gather all relevant documents, emails, messages, and any other
+                evidence related to your issue.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-1 flex-shrink-0" />
+              <span className="text-muted-foreground">
+                Do not sign any documents without legal consultation.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-1 flex-shrink-0" />
+              <span className="text-muted-foreground">
+                Keep a detailed record of all conversations and events.
+              </span>
+            </li>
+          </ul>
+        </CardContent>
+      </Card>
+
+      <Card className="shadow-md border-primary/20">
+        <CardHeader className="flex flex-row items-center gap-4 space-y-0">
+          <FileText className="h-8 w-8 text-primary flex-shrink-0" />
+          <CardTitle className="font-headline text-2xl">
+            Documents for Filing an FIR
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground mb-4">
+            If your issue requires police involvement, here are some documents
+            you may need to file a First Information Report (FIR):
+          </p>
+          <ul className="space-y-3">
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-1 flex-shrink-0" />
+              <span className="text-muted-foreground">
+                A written application detailing the incident.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-1 flex-shrink-0" />
+              <span className="text-muted-foreground">
+                Your identity proof (e.g., Aadhaar Card, Voter ID, Passport).
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-1 flex-shrink-0" />
+              <span className="text-muted-foreground">Proof of address.</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-1 flex-shrink-0" />
+              <span className="text-muted-foreground">
+                Any available evidence related to the complaint (photos, videos,
+                documents).
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-1 flex-shrink-0" />
+              <span className="text-muted-foreground">
+                In case of physical injury, a medical report is crucial.
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-green-600 mt-1 flex-shrink-0" />
+              <span className="text-muted-foreground">
+                Your contact details (phone number, email address).
+              </span>
+            </li>
+          </ul>
         </CardContent>
       </Card>
 
