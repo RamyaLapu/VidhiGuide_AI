@@ -23,7 +23,7 @@ export function QueryResults({ result }: QueryResultsProps) {
       <Card className="shadow-md border-primary/20 animate-in fade-in-0 slide-in-from-bottom-5 duration-500">
         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
           <Landmark className="h-8 w-8 text-primary flex-shrink-0" />
-          <CardTitle className="font-headline text-2xl">
+          <CardTitle className="font-headline text-xl sm:text-2xl">
             Relevant Constitutional Articles
           </CardTitle>
         </CardHeader>
@@ -48,7 +48,7 @@ export function QueryResults({ result }: QueryResultsProps) {
       <Card className="shadow-md border-primary/20 animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-100">
         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
           <Gavel className="h-8 w-8 text-primary flex-shrink-0" />
-          <CardTitle className="font-headline text-2xl">
+          <CardTitle className="font-headline text-xl sm:text-2xl">
             Applicable Laws & Acts
           </CardTitle>
         </CardHeader>
@@ -73,7 +73,7 @@ export function QueryResults({ result }: QueryResultsProps) {
       <Card className="bg-primary/5 shadow-md border-accent/30 animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-200">
         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
           <Lightbulb className="h-8 w-8 text-accent flex-shrink-0" />
-          <CardTitle className="font-headline text-2xl text-primary">
+          <CardTitle className="font-headline text-xl sm:text-2xl text-primary">
             Simplified Explanation
           </CardTitle>
         </CardHeader>
@@ -87,7 +87,7 @@ export function QueryResults({ result }: QueryResultsProps) {
       <Card className="shadow-md border-primary/20 animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-300">
         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
           <ListChecks className="h-8 w-8 text-primary flex-shrink-0" />
-          <CardTitle className="font-headline text-2xl">
+          <CardTitle className="font-headline text-xl sm:text-2xl">
             Recommended Next Steps
           </CardTitle>
         </CardHeader>
@@ -126,7 +126,7 @@ export function QueryResults({ result }: QueryResultsProps) {
       <Card className="shadow-md border-primary/20 animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-400">
         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
           <FileText className="h-8 w-8 text-primary flex-shrink-0" />
-          <CardTitle className="font-headline text-2xl">
+          <CardTitle className="font-headline text-xl sm:text-2xl">
             Documents for Filing an FIR
           </CardTitle>
         </CardHeader>

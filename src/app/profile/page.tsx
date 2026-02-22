@@ -70,7 +70,7 @@ export default function ProfilePage() {
       <main className="flex-1 container max-w-4xl mx-auto px-4 py-8 md:py-12 space-y-8">
         <Card>
           <CardHeader>
-            <CardTitle className="font-headline text-2xl">User Profile</CardTitle>
+            <CardTitle className="font-headline text-xl sm:text-2xl">User Profile</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             {isProfileLoading ? (
@@ -95,7 +95,7 @@ export default function ProfilePage() {
 
         <Card>
             <CardHeader>
-                <CardTitle className="font-headline text-2xl">Query History</CardTitle>
+                <CardTitle className="font-headline text-xl sm:text-2xl">Query History</CardTitle>
             </CardHeader>
             <CardContent>
                 {isHistoryLoading ? (
