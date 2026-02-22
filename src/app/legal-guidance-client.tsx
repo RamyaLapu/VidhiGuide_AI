@@ -1,10 +1,9 @@
 "use client";
 
-import { useFormState } from "react-dom";
+import { useActionState, useEffect, useRef } from "react";
 import { handleLegalQuery, type LegalAnalysisState } from "@/app/actions";
 import { QueryForm } from "@/components/query-form";
 import { QueryResults } from "@/components/query-results";
-import { useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Card,
@@ -20,7 +19,7 @@ const initialState: LegalAnalysisState = {
 };
 
 export function LegalGuidanceClient() {
-  const [state, formAction] = useFormState(handleLegalQuery, initialState);
+  const [state, formAction] = useActionState(handleLegalQuery, initialState);
   const { toast } = useToast();
   const resultsRef = useRef<HTMLDivElement>(null);
 
