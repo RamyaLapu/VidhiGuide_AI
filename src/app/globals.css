@@ -67,3 +67,10 @@
     @apply bg-background text-foreground;
   }
 }
+
+.auth-bg {
+  background-image: url("/auth-bg.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

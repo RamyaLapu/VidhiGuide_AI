@@ -65,10 +65,10 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background font-body text-foreground">
+    <div className="flex min-h-screen flex-col font-body text-foreground auth-bg">
       <Header />
       <main className="flex-1 flex items-center justify-center py-12">
-        <Card className="w-full max-w-sm">
+        <Card className="w-full max-w-sm bg-card/90 backdrop-blur-sm shadow-xl">
           <CardHeader>
             <CardTitle className="text-2xl font-headline">Sign Up</CardTitle>
             <CardDescription>
