@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { useRouter } from 'next/navigation';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { handleLegalQuery, type LegalAnalysisState } from "@/app/actions";
 import { QueryForm } from "@/components/query-form";
 import { QueryResults } from "@/components/query-results";
@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { collection, serverTimestamp } from "firebase/firestore";
 
 const initialState: LegalAnalysisState = {
   result: undefined,
@@ -27,6 +28,7 @@ export function LegalGuidanceClient() {
   const resultsRef = useRef<HTMLDivElement>(null);
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const firestore = useFirestore();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -44,12 +46,27 @@ export function LegalGuidanceClient() {
     }
   }, [state, toast]);
 
-  // Scroll to results when they appear
+  // Scroll to results and save to history
   useEffect(() => {
-    if (state.result && resultsRef.current) {
-      resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (state.result && user && firestore) {
+      // Save query to history
+      const queryHistoryRef = collection(firestore, 'users', user.uid, 'user_queries');
+      const historyData = {
+        userId: user.uid,
+        queryText: state.result.query,
+        matchedArticleIds: state.result.articles,
+        matchedActIds: state.result.acts,
+        explanation: state.result.explanation,
+        timestamp: serverTimestamp(),
+      };
+      addDocumentNonBlocking(queryHistoryRef, historyData);
+
+      // Scroll to results
+      if (resultsRef.current) {
+        resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
-  }, [state.result, state.timestamp]);
+  }, [state.result, state.timestamp, user, firestore]);
 
   if (isUserLoading || !user) {
     return (

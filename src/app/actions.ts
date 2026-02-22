@@ -15,6 +15,7 @@ const querySchema = z.object({
 
 export interface LegalAnalysisState {
   result?: {
+    query: string;
     articles: string[];
     acts: string[];
     explanation: string;
@@ -75,6 +76,7 @@ export async function handleLegalQuery(
 
     return {
       result: {
+        query: userQuery,
         articles: interpretation.relevantConstitutionalArticleNumbers,
         acts: interpretation.relevantLegalActNames,
         explanation: explanationResult.simplifiedExplanation,

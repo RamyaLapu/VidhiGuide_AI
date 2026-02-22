@@ -151,6 +151,10 @@
           "type": "string",
           "description": "The original legal problem or query text entered by the user in plain language."
         },
+        "explanation": {
+          "type": "string",
+          "description": "The simplified explanation of the legal provisions related to the user's query."
+        },
         "matchedArticleIds": {
           "type": "array",
           "description": "References to LegalArticle entities that were identified as relevant to the user's query. (Relationship: LegalArticle N:N UserQuery)",
