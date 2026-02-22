@@ -79,7 +79,7 @@ export function LegalGuidanceClient() {
 
   return (
     <div className="container max-w-4xl mx-auto px-4 py-8 md:py-12">
-      <section className="text-center mb-12">
+      <section className="text-center mb-12 animate-in fade-in-0 slide-in-from-top-10 duration-500">
         <h1 className="text-4xl md:text-5xl font-bold font-headline tracking-tight text-primary">
           VidhiGuide AI
         </h1>
@@ -92,7 +92,7 @@ export function LegalGuidanceClient() {
         </p>
       </section>
 
-      <Card className="mb-12 shadow-lg">
+      <Card className="mb-12 shadow-lg animate-in fade-in-0 zoom-in-95 duration-500">
         <CardHeader>
           <CardTitle className="font-headline text-2xl">
             Describe Your Legal Issue

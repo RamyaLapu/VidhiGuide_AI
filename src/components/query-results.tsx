@@ -19,8 +19,8 @@ interface QueryResultsProps {
 
 export function QueryResults({ result }: QueryResultsProps) {
   return (
-    <div className="space-y-8 animate-in fade-in-50 duration-500">
-      <Card className="shadow-md border-primary/20">
+    <div className="space-y-8">
+      <Card className="shadow-md border-primary/20 animate-in fade-in-0 slide-in-from-bottom-5 duration-500">
         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
           <Landmark className="h-8 w-8 text-primary flex-shrink-0" />
           <CardTitle className="font-headline text-2xl">
@@ -45,7 +45,7 @@ export function QueryResults({ result }: QueryResultsProps) {
         </CardContent>
       </Card>
 
-      <Card className="shadow-md border-primary/20">
+      <Card className="shadow-md border-primary/20 animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-100">
         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
           <Gavel className="h-8 w-8 text-primary flex-shrink-0" />
           <CardTitle className="font-headline text-2xl">
@@ -70,7 +70,7 @@ export function QueryResults({ result }: QueryResultsProps) {
         </CardContent>
       </Card>
 
-      <Card className="bg-primary/5 shadow-md border-accent/30">
+      <Card className="bg-primary/5 shadow-md border-accent/30 animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-200">
         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
           <Lightbulb className="h-8 w-8 text-accent flex-shrink-0" />
           <CardTitle className="font-headline text-2xl text-primary">
@@ -84,7 +84,7 @@ export function QueryResults({ result }: QueryResultsProps) {
         </CardContent>
       </Card>
 
-      <Card className="shadow-md border-primary/20">
+      <Card className="shadow-md border-primary/20 animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-300">
         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
           <ListChecks className="h-8 w-8 text-primary flex-shrink-0" />
           <CardTitle className="font-headline text-2xl">
@@ -123,7 +123,7 @@ export function QueryResults({ result }: QueryResultsProps) {
         </CardContent>
       </Card>
 
-      <Card className="shadow-md border-primary/20">
+      <Card className="shadow-md border-primary/20 animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-400">
         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
           <FileText className="h-8 w-8 text-primary flex-shrink-0" />
           <CardTitle className="font-headline text-2xl">
@@ -175,7 +175,7 @@ export function QueryResults({ result }: QueryResultsProps) {
         </CardContent>
       </Card>
 
-      <Alert>
+      <Alert className="animate-in fade-in-0 slide-in-from-bottom-5 duration-500 delay-500">
         <AlertTriangle className="h-4 w-4" />
         <AlertTitle className="font-bold">Legal Disclaimer</AlertTitle>
         <AlertDescription>
