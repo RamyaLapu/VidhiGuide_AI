@@ -34,7 +34,7 @@ export default function LoginPage() {
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      router.push('/profile');
+      router.push('/');
     } catch (err: any) {
       setError(err.message);
     } finally {

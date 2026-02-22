@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { useRouter } from 'next/navigation';
+import { useUser } from '@/firebase';
 import { handleLegalQuery, type LegalAnalysisState } from "@/app/actions";
 import { QueryForm } from "@/components/query-form";
 import { QueryResults } from "@/components/query-results";
@@ -12,6 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const initialState: LegalAnalysisState = {
   result: undefined,
@@ -22,6 +25,14 @@ export function LegalGuidanceClient() {
   const [state, formAction] = useActionState(handleLegalQuery, initialState);
   const { toast } = useToast();
   const resultsRef = useRef<HTMLDivElement>(null);
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.replace('/login');
+    }
+  }, [isUserLoading, user, router]);
 
   useEffect(() => {
     if (state.error) {
@@ -39,6 +50,32 @@ export function LegalGuidanceClient() {
       resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [state.result, state.timestamp]);
+
+  if (isUserLoading || !user) {
+    return (
+       <div className="container max-w-4xl mx-auto px-4 py-8 md:py-12">
+         <section className="text-center mb-12 space-y-4">
+           <Skeleton className="h-12 w-1/2 mx-auto" />
+           <Skeleton className="h-6 w-3/4 mx-auto" />
+           <Skeleton className="h-5 w-full mx-auto" />
+         </section>
+
+         <Card className="mb-12 shadow-lg">
+           <CardHeader>
+             <Skeleton className="h-8 w-1/3" />
+             <Skeleton className="h-4 w-2/3 mt-2" />
+           </CardHeader>
+           <CardContent>
+             <Skeleton className="h-24 w-full" />
+             <div className="flex justify-end mt-4">
+               <Skeleton className="h-11 w-32" />
+             </div>
+           </CardContent>
+         </Card>
+       </div>
+    );
+  }
+
 
   return (
     <div className="container max-w-4xl mx-auto px-4 py-8 md:py-12">

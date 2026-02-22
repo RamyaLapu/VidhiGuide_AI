@@ -55,7 +55,7 @@ export default function SignupPage() {
 
       setDocumentNonBlocking(userDocRef, userData, { merge: false });
       
-      router.push('/profile');
+      router.push('/');
 
     } catch (err: any) {
       setError(err.message);
